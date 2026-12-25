@@ -64,5 +64,6 @@ badgelink.
 ## Licence
 
 GPL-3.0-or-later as a whole; the engine is GPL-2.0-or-later, the port kit MIT
-and BSD-2-Clause. Hexen II is a trademark of its owners; this is not an
+and BSD-2-Clause, libADLMIDI (the music synthesiser) GPL-3.0-or-later with
+LGPL-2.1-or-later, GPL-2.0-or-later, MIT and BSL-1.0 parts. Hexen II is a trademark of its owners; this is not an
 official product.

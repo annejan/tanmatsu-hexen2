@@ -8,6 +8,8 @@
   (`pak0.pak`, `pak1.pak`, `PROGS.DAT`, `PROGS2.DAT`, `Strings.txt`, `Hexen.rc`).
   `gamedata/data1` has symlinks to them with small letters (git-ignored).
 - No push, no GitHub repository, no tag, no store pull request: the owner's.
+- Music (2026-12-25, through the coordinator): yes to OPL synthesis for the
+  MIDI songs, as the Descent ports do; no extra files on the card.
 
 ## Decisions
 
@@ -21,9 +23,22 @@
   `sys_unix.c` -> `h2_sys.c` + `h2_tanmatsu.c` (task, heap, frame loop, leave),
   `vid_sdl.c` -> `h2_vid.c`, `in_sdl.c` -> `h2_input.c` + `usb_mouse.c`,
   `snd_sys.c` + `snd_sdl.c` -> `h2_snd.c`, `net_bsd.c` -> `h2_net.c` (loopback only).
-  From the engine as they are: `bgmnull_none.c` (no music), `cd_null.c`, `midi_nul.c`.
+  `midi_nul.c` -> `h2_midi.c`. From the engine as they are: `bgmusic.c`
+  (with no codecs), `cd_null.c`.
 - Defines: `PLATFORM_UNIX=1` (the toolchain has none of the macros that
-  `arch_def.h` looks for), `NO_*_AUDIO`, `_NO_MIDIDRV`, `DRAW_PROGRESSBARS`.
+  `arch_def.h` looks for), `NO_*_AUDIO`, `DRAW_PROGRESSBARS`.
+- Music: the 16 MIDI files in the PAK files (`midi/*.mid`), played by
+  libADLMIDI 117a2d7 (submodule `components/adlmidi/libADLMIDI`, GPL-3.0-or-later
+  with LGPL-2.1-or-later, GPL-2.0-or-later, MIT and BSL-1.0 parts; the
+  component around it is tanmatsu-descent2's). Only the DOSBox OPL3 core,
+  one chip, at 22050 Hz and doubled, in the audio task on core 1. Bank 58,
+  "The Fat Man 2op set; Win9x": the instruments of Windows 95's FM driver,
+  which is what a Sound Blaster 16 played this game's music with in 1997
+  (Hexen II was a Windows game: there is no bank of its own). The bank is
+  MIT (`fm_banks/LICENSE-TheFatMan.txt`).
+  The engine's default music type is "cd": the port sets "midi" in its
+  place after the first frame of each start. The Options menu has the
+  engine's own "Music Type" (midi, cd, none) and "Music Volume".
 - Picture: 400x240 8-bit, PPA x2 to 800x480, three RGB565 pictures and the
   kit's mailbox (the engine does not wait for the panel).
 - Sound: 44100 Hz 16-bit stereo, ring of 8192 frames in internal RAM.

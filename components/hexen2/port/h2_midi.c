@@ -43,9 +43,10 @@ static const char TAG[] = "h2_midi";
 #define SYNTH_RATE   (TPK_AUDIO_SAMPLE_RATE / 2)
 #define SYNTH_FRAMES 256
 
-// The songs peak at 4400 to 10200 of 32767 (measured on the PC): twice that
-// at the menu's full music volume.
-#define FULL_GAIN 512  // 256 is 1.0
+// The songs peak at 4400 to 10200 of 32767 (measured on the PC), and most
+// of their level is below 250 Hz, which the badge's speaker hardly plays:
+// 2.5 times that at the menu's full music volume.
+#define FULL_GAIN 640  // 256 is 1.0
 
 static SemaphoreHandle_t      lock;    // guards player
 static struct ADL_MIDIPlayer* player;  // the song that plays, or NULL
@@ -57,6 +58,7 @@ static int                    prev_l, prev_r;
 #ifndef H2_RELEASE
 static int64_t stat_us;
 static int     stat_frames;
+static int     stat_peak;  // the loudest sample that went into the mix
 #endif
 
 static inline int16_t clamp16(int v) {
@@ -87,6 +89,12 @@ void IRAM_ATTR h2_midi_mix(int16_t* out, int frames) {
             }
             for (int j = 0; j < got; j++) {
                 const int l = synth[2 * j], r = synth[2 * j + 1];
+#ifndef H2_RELEASE
+                const int a = abs((l * g) >> 8);
+                if (a > stat_peak) {
+                    stat_peak = a;
+                }
+#endif
                 out[0]  = clamp16(out[0] + ((((prev_l + l) / 2) * g) >> 8));
                 out[1]  = clamp16(out[1] + ((((prev_r + r) / 2) * g) >> 8));
                 out[2]  = clamp16(out[2] + ((l * g) >> 8));
@@ -100,9 +108,10 @@ void IRAM_ATTR h2_midi_mix(int16_t* out, int frames) {
 #ifndef H2_RELEASE
         stat_us += esp_timer_get_time() - t0;
         if (stat_frames >= 10 * TPK_AUDIO_SAMPLE_RATE) {
-            ESP_LOGI(TAG, "OPL3 music: %d.%d%% of core 1",
+            ESP_LOGI(TAG, "OPL3 music: %d.%d%% of core 1, peak %d of 32767 in the mix",
                      (int)(stat_us * TPK_AUDIO_SAMPLE_RATE / 10000 / stat_frames),
-                     (int)(stat_us * TPK_AUDIO_SAMPLE_RATE / 1000 / stat_frames % 10));
+                     (int)(stat_us * TPK_AUDIO_SAMPLE_RATE / 1000 / stat_frames % 10), stat_peak);
+            stat_peak   = 0;
             stat_us     = 0;
             stat_frames = 0;
         }
