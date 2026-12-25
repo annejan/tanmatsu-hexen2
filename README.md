@@ -10,7 +10,7 @@ platform layer in `components/hexen2/port/`, on the components of
 [tanmatsu-port-kit](https://github.com/annejan/tanmatsu-port-kit).
 
 Status: a first build. It starts on a Tanmatsu, loads a level and plays back
-a recorded demo; nobody has played it yet. No music. See `NOTES.md` for what
+a recorded demo; nobody has played it yet. The MIDI music plays on an emulated OPL3. See `NOTES.md` for what
 was measured and `SCOUT.md` for the scout on the PC.
 
 ## Game data

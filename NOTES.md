@@ -135,12 +135,35 @@
      script calls the engine's key queue), the picture after the scale on
      the panel, how the sound sounds, the USB mouse, music (none yet).
 
+4. **Build 4** (c754cea, debug 1315632 bytes 21 pages crc32 0x145f9734;
+   release 1154320 bytes 18 pages, not run): the music.
+   - PC only: five of the 16 songs rendered through libADLMIDI with the
+     badge's settings (DOSBox core, one chip at 22050 Hz, bank 58), 60 s
+     each: 0.13 to 0.34 s of one PC core (0.2 to 0.6%), peaks 4375 to 10185
+     of 32767, the songs are 177 to 192 s long (`scout-run/opl/t.c`,
+     git-ignored). casa1.mid: -33 dBFS for its first 16 s, strongest
+     frequencies 73 to 232 Hz.
+   - On the badge, two runs of `75 +exec m1.cfg` (`map demo1`), 18:03 to
+     18:07: "Started midi music midi/casa1.mid" (8489 bytes, 185 s,
+     repeating) 0.5 s after the level is in; "OPL3 music: 9.0 to 15.1% of
+     core 1" in six lines of 10 s; 22.1 fps standing, as without music;
+     internal RAM 105 KB free (largest 63 KB; 244 KB without music), PSRAM
+     6.8 MB free; game stack as before; both runs left for the launcher.
+   - Microphone: NOT proof. With the music on: -57.0 to -59.6 dBFS; with
+     the launcher up three minutes later: -58.2 to -59.0 dBFS. The room was
+     20 dB louder between 300 Hz and 2 kHz than at 17:36 (-65 to -67 dBFS
+     then). A spectrogram of the 10 s with music on matches the PC render of
+     casa1.mid at 0.20 (at 8.0 s into the song), four other songs at 0.09
+     to 0.13, and the launcher recording matches nothing above 0.09: a
+     hint. `console_read --until` came back 28 s late in the second run, so
+     the music-off phase was missed twice.
+
 ## Next
 
 - A person plays it: the keyboard, the picture on the panel, how the sound
   sounds. Build 3's test round proved the rest by script.
 - Profile the level load (`tpk_profiler`): 15 of 20 s are CPU, not files.
-- Music (see the open questions).
+- Music: a person listens (level, balance with the effects, the bank).
 - Frame rate: 22 fps standing in Blackmarsh, 29.5 fps in the bench demo.
   Not looked at: a 512 KB L2 cache (dethrace gained 12 to 14%), the span
   drawers in IRAM, 320x200.
@@ -149,11 +172,9 @@
 
 ## Open questions for the owner
 
-- Music: Hexen II's music is MIDI. Options: the engine's Timidity with a GUS
-  patch set on the card (free sets exist, 10 to 30 MB, and they must fit the
-  memory next to the game), an OPL synthesiser as in other ports, or the CD
-  tracks as OGG files (the engine plays `data1/music/*.ogg` when a Vorbis
-  decoder is built in; the Steam install has no such files). Not started.
+- Music: answered (OPL, see the answers). Open: is bank 58 the sound the
+  owner wants? Nobody has heard it on the badge. Other general MIDI banks
+  cost one number in `CMakeLists.txt` and `h2_midi.c`.
 - The mission pack (Portal of Praevus, `portals/pak3.pak`): the engine has
   it behind `-portals`; not on this machine, not tested.
 
