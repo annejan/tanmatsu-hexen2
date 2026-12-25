@@ -44,7 +44,28 @@
 
 ## Builds
 
-(see below, newest last)
+1. 9670860, debug build, 1153152 bytes (18 AppFS pages). On the badge
+   2026-12-25, nobody at it, three timed runs from `autorun.txt`:
+   - It started at the first boot. Steam's files accepted on the badge too
+     ("Playing the registered version."). Heap 20480 KB; largest free PSRAM
+     block before it 28672 KB.
+   - Menu: 72.0 fps (the engine's own limit), 10.9 ms game, 3.0 ms colour
+     conversion. Free with the menu up: internal 247 KB (largest 164 KB),
+     PSRAM 7.8 MB.
+   - `+map demo1` (Blackmarsh): standing at the start 22.3 fps (44.9 ms a
+     frame). Free with the level loaded: internal 246 KB, PSRAM 7.8 MB
+     (the level is inside the 20 MB heap). Game stack: 124 KB of 256 KB never used.
+   - `+timedemo bench`: **1096 frames 37.3 seconds 29.4 fps**; the log's
+     5 s windows read 25.9 to 32.4 fps.
+   - Loading is slow: 30 s for the demo's level (client side only), about
+     45 s for `+map demo1` (server 22 s, then client 20 s).
+   - The timed leave (the power button's path) wrote config.cfg and came
+     back to the launcher, all three times.
+   - Not verified: the picture (the host's camera gave a black frame, also
+     with the launcher up), the sound, any key.
+2. 434dd1a: a pool for the PAK files and aligned big reads
+   (`port/h2_files.c`, wraps of fopen, fclose, fread), with a line in the
+   log for what the files cost.
 
 ## Open questions for the owner
 
