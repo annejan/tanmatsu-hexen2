@@ -29,6 +29,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "bsp/input.h"
@@ -420,9 +421,76 @@ static void Force_CenterView_f(void) {
     cl.viewangles[PITCH] = 0;
 }
 
+// Three commands for tests with nobody at the badge, from a cfg file on the
+// card (NOTES.md, "Unattended test"):
+//   h2_key <name>             press and let go of a key, by its bind name
+//   h2_volume <0-100>         the speaker volume
+//   h2_later <seconds> <cmd>  run a command later. A menu puts its own
+//                             commands ("map demo1") behind the rest of the
+//                             script that pressed its key, so the script
+//                             ends there and goes on with this.
+static char    later_cmd[128];
+static int64_t later_at;
+
+// The engine's own table of key names is static in keys.c: the few names
+// a script needs are here, and a single character is itself.
+static int key_by_name(const char* name) {
+    static const struct {
+        const char* name;
+        int         key;
+    } names[] = {
+        {"ENTER", K_ENTER},         {"ESCAPE", K_ESCAPE},       {"SPACE", K_SPACE},
+        {"TAB", K_TAB},             {"UPARROW", K_UPARROW},     {"DOWNARROW", K_DOWNARROW},
+        {"LEFTARROW", K_LEFTARROW}, {"RIGHTARROW", K_RIGHTARROW}, {"CTRL", K_CTRL},
+        {"F2", K_F2},               {"F3", K_F3},
+    };
+    if (name[0] != '\0' && name[1] == '\0') {
+        return (unsigned char)name[0];
+    }
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        if (q_strcasecmp(name, names[i].name) == 0) {
+            return names[i].key;
+        }
+    }
+    return -1;
+}
+
+static void H2_Key_f(void) {
+    const int key = Cmd_Argc() == 2 ? key_by_name(Cmd_Argv(1)) : -1;
+    if (key < 0) {
+        Con_Printf("h2_key <key name>\n");
+        return;
+    }
+    push_key(key, true);
+    push_key(key, false);
+}
+
+static void H2_Volume_f(void) {
+    if (Cmd_Argc() == 2) {
+        tpk_audio_set_volume(atoi(Cmd_Argv(1)));
+    }
+    Con_Printf("volume %d\n", tpk_audio_get_volume());
+}
+
+static void H2_Later_f(void) {
+    if (Cmd_Argc() < 3) {
+        Con_Printf("h2_later <seconds> <command>\n");
+        return;
+    }
+    later_cmd[0] = '\0';
+    for (int i = 2; i < Cmd_Argc(); i++) {
+        q_strlcat(later_cmd, Cmd_Argv(i), sizeof(later_cmd));
+        q_strlcat(later_cmd, i + 1 < Cmd_Argc() ? " " : "\n", sizeof(later_cmd));
+    }
+    later_at = esp_timer_get_time() + (int64_t)atoi(Cmd_Argv(1)) * 1000000;
+}
+
 void IN_Init(void) {
     Cvar_RegisterVariable(&m_filter);
     Cmd_AddCommand("force_centerview", Force_CenterView_f);
+    Cmd_AddCommand("h2_key", H2_Key_f);
+    Cmd_AddCommand("h2_volume", H2_Volume_f);
+    Cmd_AddCommand("h2_later", H2_Later_f);
     start_drain();
 }
 
@@ -463,6 +531,10 @@ void IN_SendKeyEvents(void) {
         }
     }
     poll_mouse();
+    if (later_cmd[0] != '\0' && esp_timer_get_time() >= later_at) {
+        Cbuf_AddText(later_cmd);
+        later_cmd[0] = '\0';
+    }
     int down, key;
     while (pop_key(&down, &key)) {
         Key_Event(key, down ? true : false);
