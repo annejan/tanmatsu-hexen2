@@ -39,8 +39,17 @@
 
 - MCP server: `badge_claim` with sd_folders `/sd/hexen2`. Seen 2026-12-25:
   "fodder-port" (Cannon Fodder) holds the badge; a third worker (RCT) queues.
-- AppFS 2026-12-25 13:50: 80 pages free (com.annejan.fodder 1694K,
-  at.cavac.graceloader 1278K). No other app is deleted.
+- AppFS 2026-12-25 13:50: 80 pages free. No other app is deleted. The
+  owner's rule that day: delete your own app after a round of tests
+  (`badgelink.sh appfs delete com.annejan.hexen2`; the MCP server has no
+  tool for it).
+- Sub-sessions of one coordinator share one identity at the MCP server: a
+  `badge_claim` replaces another worker's claim without a word, and
+  `badge_status` says "(yours)" for it. Read `badge_status` before every
+  claim and go by the holder's name.
+- Data on the card (98 MB, over badgelink, 2026-12-25): `/sd/hexen2/data1`
+  with `pak0.pak`, `pak1.pak`, `progs.dat`, `progs2.dat`, `strings.txt`,
+  `hexen.rc`, and the port's own `bench.dem` and `test.cfg`.
 
 ## Builds
 
@@ -65,7 +74,34 @@
      with the launcher up), the sound, any key.
 2. 434dd1a: a pool for the PAK files and aligned big reads
    (`port/h2_files.c`, wraps of fopen, fclose, fread), with a line in the
-   log for what the files cost.
+   log for what the files cost. 1155136 bytes (18 pages). On the badge
+   2026-12-25, one scripted run (`+exec test.cfg`: `map demo1`, waits,
+   attack, `timedemo bench`), nobody at it:
+   - `map demo1`: about 20 s from the command to 22 fps (server part 9.5 s,
+     client part about 10 s), where build 1 took about 45 s. The demo's
+     level: about 15 s, was 30 s.
+   - Files for that level: 20 real opens in 363 ms, 551 opens from the pool,
+     24 MB read in 4.2 s (5.8 MB/s), 240 big reads. So about 15 of the 20 s
+     are not file time: not profiled yet.
+   - `timedemo bench`: **1096 frames 37.2 seconds 29.5 fps** (build 1: 29.4).
+   - Standing at the start of Blackmarsh: 22.1 fps.
+   - Microphone, 10 s while the level ran: -41 to -43 dBFS in three seconds
+     (strongest 1180 and 516 Hz), -56 to -63 dBFS in the others. No recording
+     with the app silent to compare with, and other workers used the room:
+     not proof of the game's sound.
+   - The app was deleted from AppFS after the run (the owner's rule for
+     today); the data stays in `/sd/hexen2`.
+
+## Next
+
+- A person plays it: picture, colours, keys, the class and difficulty menus,
+  sound. None of that is verified.
+- Profile the level load (`tpk_profiler`): 15 of 20 s are CPU, not files.
+- Music (see the open questions).
+- Frame rate: 22 fps standing in Blackmarsh, 29.5 fps in the bench demo.
+  Not looked at: a 512 KB L2 cache (dethrace gained 12 to 14%), the span
+  drawers in IRAM, 320x200.
+- Release build, icon, metadata.json, REUSE.toml, CI: not made.
 
 ## Open questions for the owner
 
@@ -78,4 +114,15 @@
   it behind `-portals`; not on this machine, not tested.
 
 ## Lessons for the skill
+
+- uHexen2 accepts the Steam (and GOG) Hexen II as it is: it knows the 1.11 PAK files by file count, directory CRC and size, and stops for 1.03 or for pak0.pak alone. The 1.11 game code is outside the PAK files (`progs.dat`, `progs2.dat`, `strings.txt`). Source: uhexen2 `engine/h2shared/quakefs.c:78-90,1214-1262` (aa259cf). Badge: yes. Belongs: choosing.md.
+- Hexen II has no demos in its PAK files. For a timedemo, record one on the PC with a script of `+forward`, `wait`, `-forward` lines (`record bench demo1` first, `stop` last), and put the `.dem` on the card. Source: SCOUT.md, `scout-run/user/data1/mkbench.cfg` (git-ignored). Badge: yes. Belongs: diagnostics.md.
+- A Quake-family engine tested with nobody at the badge: a trigger file with seconds and engine arguments (`110 +exec test.cfg`), and a cfg on the card with `wait` lines between commands (`map`, `+attack`, `timedemo`). One run then covers a level load, play and the timedemo. Source: `components/hexen2/port/h2_tanmatsu.c`, `read_autorun()` (9670860). Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- uHexen2 opens a PAK file again for every file in it (`FS_OpenFile()`), 551 times for one level. With the pool and aligned big reads under `fopen`, `fclose`, `fread` (`--wrap`), a level load went from about 45 s to about 20 s; the timedemo did not change (29.4 and 29.5 fps). Source: `components/hexen2/port/h2_files.c` (434dd1a), NOTES builds 1 and 2. Badge: yes. Belongs: storage-memory.md.
+- Hexen II's software renderer at 400x240 on the badge: 29.5 fps in a recorded walk through Blackmarsh, 22 fps standing at its start, 72 fps in the menu, 3.0 ms a frame for the 8-bit to RGB565 conversion, with a 20 MB engine heap and 7.8 MB of PSRAM left. On the PC (x86-64, one core) the same demo ran at 616.8 fps: 21 times the badge. Source: NOTES builds 1 and 2. Badge: yes. Belongs: other-ports.md or choosing.md.
+- uHexen2's platform is chosen by compiler macros that the ESP-IDF toolchain does not set: `PLATFORM_UNIX=1` by hand, and `PLATFORM_BSD=1` because lwIP's `struct sockaddr` starts with `sa_len` (a compile-time assert in `common/net_sys.h:89` fails without it). Source: `components/hexen2/CMakeLists.txt` (9670860). Badge: no. Belongs: scaffold/toolchain.md.
+- The port kit with three RGB565 pictures and `tpk_display_picture_busy()` took the place of tanmatsu-quake's own display.c with no change to the engine side: "0.0 ms waiting for the panel" in every log line. Source: `components/hexen2/port/h2_vid.c`, `present()` (9670860). Badge: yes. Belongs: scaffold.md.
+- Sub-sessions of one coordinator share one identity at the tanmatsu MCP server: `badge_claim` of one replaced another's claim, and `badge_status` marks a foreign claim "(yours)". Source: the coordinator's message, 2026-12-25 13:37 collision of hexen2-port and fodder-port. Badge: yes. Belongs: shared-badge.md.
+- The MCP server has no tool to delete an app from AppFS: `badgelink.sh appfs delete <slug>` from another project's `badgelink/tools` did it. Source: this session, 2026-12-25. Badge: yes. Belongs: shared-badge.md.
+- `badge_look` gave a black frame from the host's integrated camera all afternoon, also with the launcher on the panel: a camera check before a session counts on it would have told. Source: this session, 2026-12-25. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 
