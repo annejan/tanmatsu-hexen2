@@ -158,6 +158,28 @@
      hint. `console_read --until` came back 28 s late in the second run, so
      the music-off phase was missed twice.
 
+5. **Build 5** (32703f1, debug 1315728 bytes 21 pages crc32 0x803ed34b;
+   release 1154320 bytes 18 pages, not run): music gain 2.5, the digital
+   peak in the statistics line. One run on the badge, 19:10, `80 +exec
+   m1.cfg` (`tools/m1.cfg`, `m2.cfg`, `m3.cfg`: speaker volume 100, `map
+   demo1`, then `bgmvolume 0` and `bgmvolume 1` in turn every 6 s).
+   - **The music is proven by the microphone.** 30 s recorded from 9 s
+     after the song started: music on -48.0 to -51.2 dBFS (strongest 1039
+     to 1102 Hz), music off -61.4 to -62.3 dBFS, twice each, in blocks of 6
+     s that follow the log's MARK_MUSIC_ON and MARK_MUSIC_OFF lines (on at
+     42.5 and 54.7 s, off at 48.6 and 60.7 s): 13 dB. The song's quiet
+     first bars before that: -54.7 to -59.3 dBFS.
+   - The digital peak agrees: 3485 of 32767 in the song's first 10 s, 13573
+     and 13267 in the next two lines. No clipping.
+   - 8.9 to 15.1% of core 1; 21.8 to 22.2 fps standing with the music on
+     and off alike; internal RAM 105 KB free (largest 63 KB), PSRAM 6.8 MB
+     free, game stack 105672 bytes left. Left for the launcher (exit 9 of 9
+     today). `config.cfg` on the card now holds `bgmtype "midi"`,
+     `bgmvolume "1"`.
+   - Not verified: how it sounds to a person, the balance with the effects,
+     a song change at a level change, the Options menu's music lines by
+     hand, the release build with music.
+
 ## Next
 
 - A person plays it: the keyboard, the picture on the panel, how the sound
@@ -194,3 +216,8 @@
 - A Quake-family command buffer is 8192 bytes: a cfg of 11 KB (many `wait` lines) cannot be exec'ed whole. And a menu key adds its command (`map demo1`) behind the rest of the script, so the lines after the key run before the level exists. One port command solves both: `h2_later <seconds> <command>` runs a command by the clock, and each script ends with it to start the next. Source: `components/hexen2/port/h2_input.c`, `H2_Later_f()` (8b96ad9), `engine/h2shared/cmd.c:88`. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - Sound by microphone gives a clear answer when the script makes the sound: 10 s of silence after an `echo` marker, then one short effect again each 30 frames. 9 dB between the two phases, level even over 8 s; the same microphone gave nothing to decide on with a level's own sparse sounds. Source: `tools/t1.cfg`, `t1b.cfg`, NOTES build 3. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - A release build has no console and no card log: the engine's own `-condebug` (a log file in the user folder) in the trigger file's arguments gave the timedemo result of the release build. Source: NOTES build 3. Badge: yes. Belongs: diagnostics.md.
+- Hexen II's 16 MIDI songs play through libADLMIDI (DOSBox OPL3 core, one chip at 22050 Hz doubled to 44100, bank 58 "Fat Man 2op, Win9x", only that bank embedded) for 9 to 15% of core 1 and 140 KB of internal RAM, with no change in frame rate (the game is on core 0). The engine side is small: uHexen2's `bgmusic.c` takes a `midi_driver_t` with open, close, pause, resume and volume; the driver hands the file to `adl_openData()` and the audio task calls `adl_play()`. The component around libADLMIDI came from tanmatsu-descent2 unchanged. Source: `components/hexen2/port/h2_midi.c` (32703f1), NOTES builds 4 and 5. Badge: yes. Belongs: other-ports.md (audio), and a reason to move `components/adlmidi` into the port kit.
+- A microphone check of music needs the app to switch it off and on in a known rhythm (6 s each here): the level then shows the rhythm (13 dB), whatever the room does. A single recording with the music on against one with the app closed proved nothing: the room had become 20 dB louder in an hour, and the song's first bars were quiet and below 250 Hz. The digital peak of the samples that go into the mix, in the log, is the second proof and costs three lines. Source: NOTES builds 4 and 5, `tools/m1.cfg` to `m3.cfg`. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- `console_read` with `until` returned 28 s after the line it waited for (77 s for a line at 49 s), and once dropped lines in the middle: it is not a clock. Time a phase by the app's own script and the host's `date`, and read the marks from the card's log after. Source: this session, 2026-12-25 18:06. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- uHexen2's default music type is "cd" and it is saved in `config.cfg`: a MIDI driver alone plays nothing. The port sets "midi" once after the first frame when it reads "cd" (the badge has no CD); "none" from the menu stays. Source: `components/hexen2/port/h2_tanmatsu.c`, the frame loop (c754cea); `engine/h2shared/snd_dma.c:90`. Badge: yes. Belongs: other-ports.md.
+- The claim file `~/.local/state/tanmatsu-badge/claim.json` can be read (not written) by a waiting session: a shell loop that logs each change of holder shows a claim that came and went between two polls of `badge_status`. Source: this session, `holders.log` in the scratchpad. Badge: yes. Belongs: shared-badge.md.
