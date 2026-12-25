@@ -1,0 +1,6 @@
+[submodule "components/hexen2/uhexen2"]
+	path = components/hexen2/uhexen2
+	url = https://github.com/sezero/uhexen2.git
+[submodule "port-kit"]
+	path = port-kit
+	url = https://github.com/annejan/tanmatsu-port-kit

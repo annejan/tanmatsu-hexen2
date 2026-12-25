@@ -1,0 +1,29 @@
+# The engine keeps some large tables in static arrays (the edge and span
+# lists of the renderer, the sound channels, the client's entities). Internal
+# SRAM is better used for the port's own buffers, so the .bss of the engine
+# goes to PSRAM. Needs CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y.
+#
+# ESP-IDF's own extram_bss scheme lives in esp_wifi's linker.lf, which is only
+# part of the build when Wi-Fi is, so this component brings its own.
+#
+# The port's own files keep their static data in internal RAM: the sound
+# ring, the palette and the display state are used all the time, and from
+# other tasks. A name here is the name of a source file without its ending.
+
+[scheme:h2_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:hexen2]
+archive: libhexen2.a
+entries:
+    if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        * (h2_extram_bss)
+        h2_input (default)
+        h2_net (default)
+        h2_snd (default)
+        h2_sys (default)
+        h2_tanmatsu (default)
+        h2_vid (default)
+        usb_mouse (default)
