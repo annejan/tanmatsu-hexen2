@@ -20,6 +20,7 @@ archive: libhexen2.a
 entries:
     if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
         * (h2_extram_bss)
+        h2_files (default)
         h2_input (default)
         h2_net (default)
         h2_snd (default)

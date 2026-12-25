@@ -53,6 +53,7 @@ set(common_srcs
 set(engine_srcs ${soft_srcs} ${common_srcs})
 
 set(port_srcs
+    port/h2_files.c
     port/h2_input.c
     port/h2_net.c
     port/h2_snd.c
@@ -115,3 +116,9 @@ set_source_files_properties(${engine_srcs} PROPERTIES COMPILE_OPTIONS
 # way, with the first three fields only. Warnings stay warnings there.
 set_source_files_properties(${port_srcs} PROPERTIES COMPILE_OPTIONS
     "-Wno-error;-Wno-missing-field-initializers")
+
+# port/h2_files.c: a pool for the PAK files and aligned big reads, under the
+# engine's own fopen(), fclose() and fread().
+foreach(sym fopen fclose fread)
+    target_link_libraries(${COMPONENT_LIB} INTERFACE "-Wl,--wrap=${sym}")
+endforeach()
