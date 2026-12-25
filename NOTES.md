@@ -94,7 +94,7 @@
 
 3. **Build 3** (8b96ad9, debug 1155952 bytes 18 pages crc32 0xd38f21b7;
    release 995408 bytes 16 pages crc32 0xb0320b28), the test round with
-   nobody at the badge, 2026-12-25 17:30 to 17:50. Three test commands
+   nobody at the badge, 2026-12-25, about 17:20 to 17:40. Three test commands
    (`h2_key`, `h2_volume`, `h2_later`, in `h2_input.c`), and the scripts in
    `tools/t1.cfg`, `t1b.cfg`, `t1c.cfg`, `t2.cfg` (on the card in `data1/`,
    started with `autorun.txt` = `220 +exec t1.cfg`).

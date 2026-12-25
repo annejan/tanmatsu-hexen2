@@ -12,7 +12,8 @@
 #  - port/h2_snd.c takes the place of snd_sys.c and the sound drivers;
 #  - port/h2_net.c takes the place of net_bsd.c: the loopback driver only,
 #    so net_dgrm.c and net_udp.c are not in the build;
-#  - no music yet: bgmnull_none.c (no codecs, no MIDI driver) and cd_null.c.
+#  - music: the engine's bgmusic.c with no codecs, the MIDI driver in
+#    port/h2_midi.c (OPL3, components/adlmidi), and cd_null.c.
 
 set(U ${CMAKE_CURRENT_LIST_DIR}/uhexen2)
 set(G ${U}/engine/hexen2)
@@ -35,8 +36,8 @@ set(soft_srcs
 
 # COMMONOBJS of the engine's Makefile
 set(common_srcs
-    ${H}/snd_dma.c ${H}/snd_mix.c ${H}/snd_mem.c ${H}/snd_codec.c ${H}/bgmnull_none.c
-    ${H}/cd_null.c ${H}/midi_nul.c
+    ${H}/snd_dma.c ${H}/snd_mix.c ${H}/snd_mem.c ${H}/snd_codec.c ${H}/bgmusic.c
+    ${H}/cd_null.c
     ${G}/net_loop.c ${G}/net_main.c
     ${G}/chase.c ${G}/cl_demo.c ${G}/cl_effect.c ${G}/cl_inlude.c
     ${G}/cl_input.c ${G}/cl_main.c ${G}/cl_parse.c ${G}/cl_string.c
@@ -55,6 +56,7 @@ set(engine_srcs ${soft_srcs} ${common_srcs})
 set(port_srcs
     port/h2_files.c
     port/h2_input.c
+    port/h2_midi.c
     port/h2_net.c
     port/h2_snd.c
     port/h2_sys.c
@@ -67,6 +69,7 @@ idf_component_register(
     SRCS ${engine_srcs} ${port_srcs}
     INCLUDE_DIRS port
     PRIV_REQUIRES
+        adlmidi
         badge-bsp
         esp_mm
         esp_pm
@@ -95,7 +98,7 @@ target_compile_options(${COMPONENT_LIB} PRIVATE "-iquote${G}" "-iquote${H}" "-iq
 # (port/h2_vid.c, D_ShowLoadingSize()).
 target_compile_definitions(${COMPONENT_LIB} PRIVATE
     PLATFORM_UNIX=1 PLATFORM_BSD=1 NO_ALSA_AUDIO NO_OSS_AUDIO NO_SUN_AUDIO NO_SDL_AUDIO
-    _NO_MIDIDRV DRAW_PROGRESSBARS NDEBUG=1)
+    DRAW_PROGRESSBARS NDEBUG=1)
 
 # GCC 15 compiles C23 by default, where false and true are keywords and ()
 # is (void): the engine is C89 with GNU additions.

@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <stdint.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -51,6 +53,10 @@ void h2_input_stop(void);
 
 // Stop the sound output (h2_snd.c).
 void h2_snd_stop(void);
+
+// Add the music to a block of the codec's frames (h2_midi.c). For the audio
+// task; `frames` is even.
+void h2_midi_mix(int16_t* out, int frames);
 
 #ifdef __cplusplus
 }

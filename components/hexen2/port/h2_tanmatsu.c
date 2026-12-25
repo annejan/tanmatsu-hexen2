@@ -5,6 +5,7 @@
 // engine's sys_unix.c, as a task.
 
 #include "quakedef.h"
+#include "bgmusic.h"
 #include "debuglog.h"
 
 #include "h2_tanmatsu.h"
@@ -192,7 +193,8 @@ static void game_task(void* arg) {
     ESP_LOGI(TAG, "Host_Init took %lld ms", (esp_timer_get_time() - start) / 1000);
     tpk_crashlog_watch();
 
-    double oldtime = Sys_DoubleTime();
+    bool   music_chosen = false;
+    double oldtime      = Sys_DoubleTime();
     for (;;) {
         if (atomic_load(&leave_asked)) {
             leave_now();
@@ -200,6 +202,19 @@ static void game_task(void* arg) {
         const double newtime = Sys_DoubleTime();
         Host_Frame((float)(newtime - oldtime));
         oldtime = newtime;
+        if (!music_chosen) {
+            // The first frame has run hexen.rc and config.cfg. The engine's
+            // default music is the CD, which the badge does not have: the
+            // MIDI music takes its place, once at each start. "none" in the
+            // Options menu stays.
+            music_chosen = true;
+            if (q_strcasecmp(bgmtype.string, "cd") == 0) {
+                Cvar_Set("bgmtype", "midi");
+                if (cl.midi_name[0] != '\0') {
+                    BGM_PlayMIDIorMusic(cl.midi_name);
+                }
+            }
+        }
     }
 }
 

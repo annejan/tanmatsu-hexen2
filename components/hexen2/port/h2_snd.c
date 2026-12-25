@@ -47,6 +47,7 @@ static void fill(int16_t* out, int frames) {
         pos               = (pos + 1) & (RING_FRAMES - 1);
     }
     read_frame = pos;
+    h2_midi_mix(out, frames);
 }
 
 static qboolean S_TANMATSU_Init(dma_t* dma) {
