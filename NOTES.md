@@ -92,16 +92,45 @@
    - The app was deleted from AppFS after the run (the owner's rule for
      today); the data stays in `/sd/hexen2`.
 
+3. **Build 3** (8b96ad9, debug 1155952 bytes 18 pages crc32 0xd38f21b7;
+   release 995408 bytes 16 pages crc32 0xb0320b28), the test round with
+   nobody at the badge, 2026-12-25 17:30 to 17:50. Three test commands
+   (`h2_key`, `h2_volume`, `h2_later`, in `h2_input.c`), and the scripts in
+   `tools/t1.cfg`, `t1b.cfg`, `t1c.cfg`, `t2.cfg` (on the card in `data1/`,
+   started with `autorun.txt` = `220 +exec t1.cfg`).
+
+   | Test | Result |
+   |---|---|
+   | Picture: the engine's `screenshot` (PCX of the 8-bit frame, before the scale), six read back and looked at: main menu, class menu, difficulty menu, Blackmarsh, the second level, Blackmarsh after `load` (`docs/build3-frames.png`) | passed: correct picture and palette in all six |
+   | New game by keys: ENTER four times from the main menu (single player, new game, class Paladin, difficulty) loads `demo1` | passed |
+   | Walk (`+forward`), attack (`+attack`), `changelevel demo2` | passed: the second frame in the level differs, the next level loads (about 21 s) |
+   | `save tpktest`, change level, `load tpktest` | passed: the frame after the load is the frame before the save (same place, health 76) |
+   | Sound against silence: `play raven/menu1.wav` each 30 frames at volume 90 | passed: -56.1 to -57.2 dBFS for 8 s (1176 to 1734 Hz); -64.9 to -67.5 dBFS before the app and in its silent 10 s |
+   | Release build: `80 -condebug +playerclass 1 +timedemo bench`, result from `/sd/hexen2/debug_h2.log` | passed: 1096 frames 37.0 seconds 29.6 fps |
+   | Exit to the launcher, then a clean start | passed 6 of 6: after the script run, after the release run, and four runs of 12 s (`Initialized` 0.8 s after the start line each time) |
+
+   - Heartbeat with a level loaded: internal 244 KB free, PSRAM 7.67 MB free
+     (largest block 7.60 MB), game stack 105688 bytes left of 256 KB (124632
+     in the menu). No change over two level loads, a save and a load.
+   - Frame rate lines in the levels, 5 s each: 20 to 33 fps in play; the
+     lines that hold a level load are lower.
+   - Level load: new game about 20 s, `changelevel` about 21 s, `load` about
+     11 s (25 MB, 30 MB and 9 MB read).
+   - Still not verified: a person at the keys (the real keyboard path; the
+     script calls the engine's key queue), the picture after the scale on
+     the panel, how the sound sounds, the USB mouse, music (none yet).
+
 ## Next
 
-- A person plays it: picture, colours, keys, the class and difficulty menus,
-  sound. None of that is verified.
+- A person plays it: the keyboard, the picture on the panel, how the sound
+  sounds. Build 3's test round proved the rest by script.
 - Profile the level load (`tpk_profiler`): 15 of 20 s are CPU, not files.
 - Music (see the open questions).
 - Frame rate: 22 fps standing in Blackmarsh, 29.5 fps in the bench demo.
   Not looked at: a 512 KB L2 cache (dethrace gained 12 to 14%), the span
   drawers in IRAM, 320x200.
-- Release build, icon, metadata.json, REUSE.toml, CI: not made.
+- Icon, metadata.json, REUSE.toml, CI: not made. The release build exists
+  and ran (build 3).
 
 ## Open questions for the owner
 
@@ -125,4 +154,7 @@
 - Sub-sessions of one coordinator share one identity at the tanmatsu MCP server: `badge_claim` of one replaced another's claim, and `badge_status` marks a foreign claim "(yours)". Source: the coordinator's message, 2026-12-25 13:37 collision of hexen2-port and fodder-port. Badge: yes. Belongs: shared-badge.md.
 - The MCP server has no tool to delete an app from AppFS: `badgelink.sh appfs delete <slug>` from another project's `badgelink/tools` did it. Source: this session, 2026-12-25. Badge: yes. Belongs: shared-badge.md.
 - `badge_look` gave a black frame from the host's integrated camera all afternoon, also with the launcher on the panel: a camera check before a session counts on it would have told. Source: this session, 2026-12-25. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
-
+- A Quake-family engine has its own frame dump: the `screenshot` command writes the 8-bit frame with the palette as PCX to the card, from a script, before any scaling. Six of them read back with `fs_download` and opened with Pillow were the picture proof with no camera. Source: `tools/t1c.cfg`, `docs/build3-frames.png`, NOTES build 3. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- A Quake-family command buffer is 8192 bytes: a cfg of 11 KB (many `wait` lines) cannot be exec'ed whole. And a menu key adds its command (`map demo1`) behind the rest of the script, so the lines after the key run before the level exists. One port command solves both: `h2_later <seconds> <command>` runs a command by the clock, and each script ends with it to start the next. Source: `components/hexen2/port/h2_input.c`, `H2_Later_f()` (8b96ad9), `engine/h2shared/cmd.c:88`. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- Sound by microphone gives a clear answer when the script makes the sound: 10 s of silence after an `echo` marker, then one short effect again each 30 frames. 9 dB between the two phases, level even over 8 s; the same microphone gave nothing to decide on with a level's own sparse sounds. Source: `tools/t1.cfg`, `t1b.cfg`, NOTES build 3. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- A release build has no console and no card log: the engine's own `-condebug` (a log file in the user folder) in the trigger file's arguments gave the timedemo result of the release build. Source: NOTES build 3. Badge: yes. Belongs: diagnostics.md.

@@ -18,3 +18,4 @@ badgelink
 /scout-run
 *.bin
 build.log
+build-release.log
