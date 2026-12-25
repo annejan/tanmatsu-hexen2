@@ -1,21 +1,23 @@
-Quake for Tanmatsu
-==================
+Hexen II for Tanmatsu
+=====================
 
-Quake for Tanmatsu is built from Espressif's esp32-quake
-(https://github.com/espressif/esp32-quake), which is id Software's Quake as
-quakegeneric (https://github.com/erysdren/quakegeneric).
+Hexen II for Tanmatsu is built from Hammer of Thyrion (uHexen2,
+https://github.com/sezero/uhexen2), a port of Raven Software's Hexen II
+source release.
 
-The engine (components/quake/esp32-quake) is copyright (c) 1996-1997 Id
-Software, Inc., and is under the GNU General Public License, version 2 or
-any later version. The Tanmatsu port is under the GNU General Public
-License, version 3 or any later version. So the app as a whole is under the
-GNU General Public License, version 3 or any later version, which is below.
+The engine (components/hexen2/uhexen2) is copyright (c) 1996-1997 Id
+Software, Inc., (c) 1997-1998 Raven Software Corp. and (c) the uHexen2
+authors, and is under the GNU General Public License, version 2 or any
+later version. The Tanmatsu port is under the GNU General Public License,
+version 3 or any later version. So the app as a whole is under the GNU
+General Public License, version 3 or any later version, which is below.
 
 Some smaller parts have other licences, which go together with the GNU
 General Public License: MIT, BSD-2-Clause, CC0-1.0 and the Unlicense. Each
-file says which, or REUSE.toml does.
+file says which.
 
-The game data (the PAK files and the music) is not part of this app.
+The game data (the PAK files and the game code next to them) is not part of
+this app.
 
 -------------------------------------------------------------------------------
 
