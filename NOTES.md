@@ -11,6 +11,16 @@
 - Music (2026-12-25, through the coordinator): yes to OPL synthesis for the
   MIDI songs, as the Descent ports do; no extra files on the card.
 
+## Playtest by the owner
+
+- 2026-12-26, about 01:10, on the badge, the debug build with OPL music of
+  25 December 18:09 (build 5, 21 pages): "Hexen 2 looks sound and plays
+  great with USB mouse and builtin keyboard". Verified by a person with
+  that: the picture on the panel, the sound, the USB mouse, the built-in
+  keyboard. They said nothing about the music's instrument set or its
+  loudness: both stay open.
+- 2026-12-26: ". . release plz" (through the coordinator): version 0.1.0.
+
 ## Decisions
 
 - Engine: Hammer of Thyrion (sezero/uhexen2) at aa259cf, submodule
@@ -116,7 +126,7 @@
 
    | Test | Result |
    |---|---|
-   | Picture: the engine's `screenshot` (PCX of the 8-bit frame, before the scale), six read back and looked at: main menu, class menu, difficulty menu, Blackmarsh, the second level, Blackmarsh after `load` (`docs/build3-frames.png`) | passed: correct picture and palette in all six |
+   | Picture: the engine's `screenshot` (PCX of the 8-bit frame, before the scale), six read back and looked at: main menu, class menu, difficulty menu, Blackmarsh, the second level, Blackmarsh after `load` (kept out of the repository: they show the game's art) | passed: correct picture and palette in all six |
    | New game by keys: ENTER four times from the main menu (single player, new game, class Paladin, difficulty) loads `demo1` | passed |
    | Walk (`+forward`), attack (`+attack`), `changelevel demo2` | passed: the second frame in the level differs, the next level loads (about 21 s) |
    | `save tpktest`, change level, `load tpktest` | passed: the frame after the load is the frame before the save (same place, health 76) |
@@ -135,7 +145,7 @@
      script calls the engine's key queue), the picture after the scale on
      the panel, how the sound sounds, the USB mouse, music (none yet).
 
-4. **Build 4** (c754cea, debug 1315632 bytes 21 pages crc32 0x145f9734;
+4. **Build 4** (94e0e01, debug 1315632 bytes 21 pages crc32 0x145f9734;
    release 1154320 bytes 18 pages, not run): the music.
    - PC only: five of the 16 songs rendered through libADLMIDI with the
      badge's settings (DOSBox core, one chip at 22050 Hz, bank 58), 60 s
@@ -158,7 +168,7 @@
      hint. `console_read --until` came back 28 s late in the second run, so
      the music-off phase was missed twice.
 
-5. **Build 5** (32703f1, debug 1315728 bytes 21 pages crc32 0x803ed34b;
+5. **Build 5** (7799b30, debug 1315728 bytes 21 pages crc32 0x803ed34b;
    release 1154320 bytes 18 pages, not run): music gain 2.5, the digital
    peak in the statistics line. One run on the badge, 19:10, `80 +exec
    m1.cfg` (`tools/m1.cfg`, `m2.cfg`, `m3.cfg`: speaker volume 100, `map
@@ -180,17 +190,39 @@
      a song change at a level change, the Options menu's music lines by
      hand, the release build with music.
 
+6. **Release 0.1.0** (2026-12-26). Changes since build 5:
+   - The trigger file and the three test commands are in debug builds only
+     (`strings` of the release binary has no "autorun" and no "h2_later";
+     CI checks it).
+   - The music gain stays at 2.5: it is the level of the build the owner
+     played. The loudest of the five songs measured on the PC then peaks at
+     25500 of 32767, the first level's song at 13573 (on the badge).
+   - On a card with no `config.cfg` yet the music volume starts at 1: the
+     game's own `default.cfg` has `bgmvolume 0` and `bgmtype cd`, so a new
+     player would hear no music. Not run on the badge with an empty folder.
+   - Licence of the binary: GPL-3.0-or-later. Checked: of the 167 engine
+     files in the build, 152 carry "version 2 of the License, or (at your
+     option) any later version"; `strlcat.c` and `strlcpy.c` are ISC; 13
+     small headers (codec declarations, `q_stdint.h`, `strl_fn.h`) have no
+     notice and fall under the project's GPL. No file says version 2 only
+     (`docs/ABOUT` says "GNU Public License v2" in one line; the files
+     themselves say "or later"). libADLMIDI is GPL-3.0-or-later with
+     GPL-2.0-or-later (DOSBox core), LGPL-2.1-or-later, MIT and BSL-1.0
+     parts. Together: version 3 or later.
+   - The frame dumps of build 3 are not in the repository (and were taken
+     out of its history before the first push): they show the game's art.
+   - Icon: `tools/mkicon.py`, drawn from nothing, CC0-1.0.
+
 ## Next
 
-- A person plays it: the keyboard, the picture on the panel, how the sound
-  sounds. Build 3's test round proved the rest by script.
+- Played by the owner on 2026-12-26 (see "Playtest by the owner"). Open:
+  the levels after the second, the music's instruments and loudness.
 - Profile the level load (`tpk_profiler`): 15 of 20 s are CPU, not files.
-- Music: a person listens (level, balance with the effects, the bank).
+- Music: the owner's word on the instrument set and the loudness.
 - Frame rate: 22 fps standing in Blackmarsh, 29.5 fps in the bench demo.
   Not looked at: a 512 KB L2 cache (dethrace gained 12 to 14%), the span
   drawers in IRAM, 320x200.
-- Icon, metadata.json, REUSE.toml, CI: not made. The release build exists
-  and ran (build 3).
+- Release 0.1.0: see "Release 0.1.0" under Builds.
 
 ## Open questions for the owner
 
@@ -212,12 +244,12 @@
 - Sub-sessions of one coordinator share one identity at the tanmatsu MCP server: `badge_claim` of one replaced another's claim, and `badge_status` marks a foreign claim "(yours)". Source: the coordinator's message, 2026-12-25 13:37 collision of hexen2-port and fodder-port. Badge: yes. Belongs: shared-badge.md.
 - The MCP server has no tool to delete an app from AppFS: `badgelink.sh appfs delete <slug>` from another project's `badgelink/tools` did it. Source: this session, 2026-12-25. Badge: yes. Belongs: shared-badge.md.
 - `badge_look` gave a black frame from the host's integrated camera all afternoon, also with the launcher on the panel: a camera check before a session counts on it would have told. Source: this session, 2026-12-25. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
-- A Quake-family engine has its own frame dump: the `screenshot` command writes the 8-bit frame with the palette as PCX to the card, from a script, before any scaling. Six of them read back with `fs_download` and opened with Pillow were the picture proof with no camera. Source: `tools/t1c.cfg`, `docs/build3-frames.png`, NOTES build 3. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
+- A Quake-family engine has its own frame dump: the `screenshot` command writes the 8-bit frame with the palette as PCX to the card, from a script, before any scaling. Six of them read back with `fs_download` and opened with Pillow were the picture proof with no camera. Source: `tools/t1c.cfg`, NOTES build 3. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - A Quake-family command buffer is 8192 bytes: a cfg of 11 KB (many `wait` lines) cannot be exec'ed whole. And a menu key adds its command (`map demo1`) behind the rest of the script, so the lines after the key run before the level exists. One port command solves both: `h2_later <seconds> <command>` runs a command by the clock, and each script ends with it to start the next. Source: `components/hexen2/port/h2_input.c`, `H2_Later_f()` (8b96ad9), `engine/h2shared/cmd.c:88`. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - Sound by microphone gives a clear answer when the script makes the sound: 10 s of silence after an `echo` marker, then one short effect again each 30 frames. 9 dB between the two phases, level even over 8 s; the same microphone gave nothing to decide on with a level's own sparse sounds. Source: `tools/t1.cfg`, `t1b.cfg`, NOTES build 3. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - A release build has no console and no card log: the engine's own `-condebug` (a log file in the user folder) in the trigger file's arguments gave the timedemo result of the release build. Source: NOTES build 3. Badge: yes. Belongs: diagnostics.md.
-- Hexen II's 16 MIDI songs play through libADLMIDI (DOSBox OPL3 core, one chip at 22050 Hz doubled to 44100, bank 58 "Fat Man 2op, Win9x", only that bank embedded) for 9 to 15% of core 1 and 140 KB of internal RAM, with no change in frame rate (the game is on core 0). The engine side is small: uHexen2's `bgmusic.c` takes a `midi_driver_t` with open, close, pause, resume and volume; the driver hands the file to `adl_openData()` and the audio task calls `adl_play()`. The component around libADLMIDI came from tanmatsu-descent2 unchanged. Source: `components/hexen2/port/h2_midi.c` (32703f1), NOTES builds 4 and 5. Badge: yes. Belongs: other-ports.md (audio), and a reason to move `components/adlmidi` into the port kit.
+- Hexen II's 16 MIDI songs play through libADLMIDI (DOSBox OPL3 core, one chip at 22050 Hz doubled to 44100, bank 58 "Fat Man 2op, Win9x", only that bank embedded) for 9 to 15% of core 1 and 140 KB of internal RAM, with no change in frame rate (the game is on core 0). The engine side is small: uHexen2's `bgmusic.c` takes a `midi_driver_t` with open, close, pause, resume and volume; the driver hands the file to `adl_openData()` and the audio task calls `adl_play()`. The component around libADLMIDI came from tanmatsu-descent2 unchanged. Source: `components/hexen2/port/h2_midi.c` (7799b30), NOTES builds 4 and 5. Badge: yes. Belongs: other-ports.md (audio), and a reason to move `components/adlmidi` into the port kit.
 - A microphone check of music needs the app to switch it off and on in a known rhythm (6 s each here): the level then shows the rhythm (13 dB), whatever the room does. A single recording with the music on against one with the app closed proved nothing: the room had become 20 dB louder in an hour, and the song's first bars were quiet and below 250 Hz. The digital peak of the samples that go into the mix, in the log, is the second proof and costs three lines. Source: NOTES builds 4 and 5, `tools/m1.cfg` to `m3.cfg`. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - `console_read` with `until` returned 28 s after the line it waited for (77 s for a line at 49 s), and once dropped lines in the middle: it is not a clock. Time a phase by the app's own script and the host's `date`, and read the marks from the card's log after. Source: this session, 2026-12-25 18:06. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
-- uHexen2's default music type is "cd" and it is saved in `config.cfg`: a MIDI driver alone plays nothing. The port sets "midi" once after the first frame when it reads "cd" (the badge has no CD); "none" from the menu stays. Source: `components/hexen2/port/h2_tanmatsu.c`, the frame loop (c754cea); `engine/h2shared/snd_dma.c:90`. Badge: yes. Belongs: other-ports.md.
+- uHexen2's default music type is "cd" and it is saved in `config.cfg`: a MIDI driver alone plays nothing. The port sets "midi" once after the first frame when it reads "cd" (the badge has no CD); "none" from the menu stays. Source: `components/hexen2/port/h2_tanmatsu.c`, the frame loop (94e0e01); `engine/h2shared/snd_dma.c:90`. Badge: yes. Belongs: other-ports.md.
 - The claim file `~/.local/state/tanmatsu-badge/claim.json` can be read (not written) by a waiting session: a shell loop that logs each change of holder shows a claim that came and went between two polls of `badge_status`. Source: this session, `holders.log` in the scratchpad. Badge: yes. Belongs: shared-badge.md.

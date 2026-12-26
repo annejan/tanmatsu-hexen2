@@ -421,6 +421,7 @@ static void Force_CenterView_f(void) {
     cl.viewangles[PITCH] = 0;
 }
 
+#ifndef H2_RELEASE
 // Three commands for tests with nobody at the badge, from a cfg file on the
 // card (NOTES.md, "Unattended test"):
 //   h2_key <name>             press and let go of a key, by its bind name
@@ -485,12 +486,16 @@ static void H2_Later_f(void) {
     later_at = esp_timer_get_time() + (int64_t)atoi(Cmd_Argv(1)) * 1000000;
 }
 
+#endif  // H2_RELEASE
+
 void IN_Init(void) {
     Cvar_RegisterVariable(&m_filter);
     Cmd_AddCommand("force_centerview", Force_CenterView_f);
+#ifndef H2_RELEASE
     Cmd_AddCommand("h2_key", H2_Key_f);
     Cmd_AddCommand("h2_volume", H2_Volume_f);
     Cmd_AddCommand("h2_later", H2_Later_f);
+#endif
     start_drain();
 }
 
@@ -531,10 +536,12 @@ void IN_SendKeyEvents(void) {
         }
     }
     poll_mouse();
+#ifndef H2_RELEASE
     if (later_cmd[0] != '\0' && esp_timer_get_time() >= later_at) {
         Cbuf_AddText(later_cmd);
         later_cmd[0] = '\0';
     }
+#endif
     int down, key;
     while (pop_key(&down, &key)) {
         Key_Event(key, down ? true : false);

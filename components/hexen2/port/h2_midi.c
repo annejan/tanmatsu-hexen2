@@ -45,7 +45,9 @@ static const char TAG[] = "h2_midi";
 
 // The songs peak at 4400 to 10200 of 32767 (measured on the PC), and most
 // of their level is below 250 Hz, which the badge's speaker hardly plays:
-// 2.5 times that at the menu's full music volume.
+// 2.5 times that at the menu's full music volume. The loudest song then
+// peaks at 25500 (13573 measured on the badge in the first level's song),
+// and this is the level the owner played with and called great.
 #define FULL_GAIN 640  // 256 is 1.0
 
 static SemaphoreHandle_t      lock;    // guards player

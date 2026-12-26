@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 #include "bsp/device.h"
@@ -113,7 +114,8 @@ static char         basedir[] = H2_DATA_DIR;
 // A test with nobody at the badge: H2_DATA_DIR/autorun.txt holds a number of
 // seconds and arguments for the engine ("90 +timedemo bench"). The game
 // leaves as with the power button after that time. The file is removed when
-// it is read, so a test that crashes does not run twice.
+// it is read, so a test that crashes does not run twice. Debug builds only.
+#ifndef H2_RELEASE
 static char autorun[256];
 static int  autorun_seconds;
 
@@ -148,13 +150,16 @@ static int read_autorun(char** argv, int argc, int max) {
     }
     return argc;
 }
+#endif
 
 static void game_task(void* arg) {
     (void)arg;
     static char* argv[24];
     int          argc = 0;
     argv[argc++]      = "hexen2";
-    argc              = read_autorun(argv, argc, 23);
+#ifndef H2_RELEASE
+    argc = read_autorun(argv, argc, 23);
+#endif
     argv[argc]        = NULL;
 
     memset(&parms, 0, sizeof(parms));
@@ -194,6 +199,8 @@ static void game_task(void* arg) {
     tpk_crashlog_watch();
 
     bool   music_chosen = false;
+    struct stat st;
+    const bool  first_start = stat(H2_DATA_DIR "/data1/config.cfg", &st) != 0;
     double oldtime      = Sys_DoubleTime();
     for (;;) {
         if (atomic_load(&leave_asked)) {
@@ -213,6 +220,11 @@ static void game_task(void* arg) {
                 if (cl.midi_name[0] != '\0') {
                     BGM_PlayMIDIorMusic(cl.midi_name);
                 }
+            }
+            // The game's default.cfg has the music volume at 0. On a card
+            // with no settings of its own yet, the music is on.
+            if (first_start) {
+                Cvar_Set("bgmvolume", "1");
             }
         }
     }

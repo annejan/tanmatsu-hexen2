@@ -1,0 +1,107 @@
+version = 1
+
+# Hexen II for Tanmatsu is under the GNU General Public License, version 3
+# or any later version (the root LICENSE file says how the parts go
+# together). Source files carry their own SPDX headers; this file covers the
+# rest. When more than one entry matches a file, the last one counts: the
+# entries go from the whole to the part.
+
+# The app, its build glue, notes and metadata.
+[[annotations]]
+path = [
+    "main/**",
+    "metadata/**",
+    "components/hexen2/**",
+    "README.md",
+    "CHANGELOG.md",
+    "NOTES.md",
+    "SCOUT.md",
+    "tools/**",
+    "REUSE.toml",
+    ".gitmodules",
+    ".github/**",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The icons are drawn by tools/mkicon.py from nothing: no game artwork.
+[[annotations]]
+path = "metadata/icon*.png"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
+SPDX-License-Identifier = "CC0-1.0"
+
+# The licence overview with the text of the GPL.
+[[annotations]]
+path = "LICENSE"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Anne Jan Brouwer", "2007 Free Software Foundation, Inc."]
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+# The licence file for the app store: that text and the full text of every
+# licence in the binary (tools/mklicense.sh writes it).
+[[annotations]]
+path = "metadata/LICENSE"
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Anne Jan Brouwer", "the authors of the licence texts"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND Apache-2.0 AND Unlicense AND CC0-1.0"
+
+# Hammer of Thyrion (uHexen2), a git submodule:
+# https://github.com/sezero/uhexen2. The app builds files from engine/ and
+# common/ only (components/hexen2/CMakeLists.txt); each of them with a
+# licence notice says "version 2 of the License, or (at your option) any
+# later version". The submodule also holds tools, libraries and game code
+# with licences of their own, which are not in the app.
+[[annotations]]
+path = "components/hexen2/uhexen2/**"
+precedence = "closest"
+SPDX-FileCopyrightText = ["1996-1997 Id Software, Inc.", "1997-1998 Raven Software Corp.", "2000-2026 the Hammer of Thyrion authors"]
+SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# OpenBSD's strlcat and strlcpy in it.
+[[annotations]]
+path = ["components/hexen2/uhexen2/common/strlcat.c", "components/hexen2/uhexen2/common/strlcpy.c"]
+precedence = "override"
+SPDX-FileCopyrightText = "1998 Todd C. Miller"
+SPDX-License-Identifier = "ISC"
+
+# libADLMIDI, a git submodule: https://github.com/Wohlstand/libADLMIDI
+# Mostly GPL-3.0-or-later; the emulators, sequencer, file formats and
+# containers have the other licences its README lists.
+[[annotations]]
+path = "components/adlmidi/libADLMIDI/**"
+precedence = "closest"
+SPDX-FileCopyrightText = ["2010-2014 Joel Yliluoma", "2015-2026 Vitaly Novichkov and contributors"]
+SPDX-License-Identifier = "GPL-3.0-or-later AND GPL-2.0-or-later AND LGPL-2.1-or-later AND MIT AND BSL-1.0"
+
+# The libADLMIDI ESP-IDF component glue, shared with other badge apps.
+[[annotations]]
+path = ["components/adlmidi/CMakeLists.txt", "components/adlmidi/linker.lf"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
+SPDX-License-Identifier = "MIT"
+
+# tanmatsu-port-kit, a git submodule:
+# https://github.com/annejan/tanmatsu-port-kit. Its sources carry their own
+# SPDX headers (MIT, BSD-2-Clause, Unlicense OR CC0-1.0).
+[[annotations]]
+path = "port-kit/**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Anne Jan Brouwer"
+SPDX-License-Identifier = "MIT"
+
+# The build scaffolding comes from Nicolai Electronics' tanmatsu-template,
+# which is CC0-1.0.
+[[annotations]]
+path = [
+    "Makefile",
+    "CMakeLists.txt",
+    "dependencies.lock",
+    ".gitignore",
+    "partition_tables/**",
+    "sdkconfigs/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = ["2024 Nicolai Electronics", "2026 Anne Jan Brouwer"]
+SPDX-License-Identifier = "CC0-1.0"

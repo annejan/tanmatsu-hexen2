@@ -12,9 +12,15 @@ later version. The Tanmatsu port is under the GNU General Public License,
 version 3 or any later version. So the app as a whole is under the GNU
 General Public License, version 3 or any later version, which is below.
 
+The music synthesiser, libADLMIDI (components/adlmidi/libADLMIDI), is
+copyright (c) 2010-2014 Joel Yliluoma and (c) 2015-2026 Vitaly Novichkov
+and contributors, under the GNU General Public License, version 3 or any
+later version, with parts under version 2 or later, the GNU Lesser General
+Public License 2.1 or later, MIT and the Boost Software License 1.0.
+
 Some smaller parts have other licences, which go together with the GNU
-General Public License: MIT, BSD-2-Clause, CC0-1.0 and the Unlicense. Each
-file says which.
+General Public License: MIT, BSD-2-Clause, BSD-3-Clause, ISC, Apache-2.0,
+CC0-1.0 and the Unlicense. README.md has the table; each file says which.
 
 The game data (the PAK files and the game code next to them) is not part of
 this app.
