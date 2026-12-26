@@ -20,6 +20,9 @@
   keyboard. They said nothing about the music's instrument set or its
   loudness: both stay open.
 - 2026-12-26: ". . release plz" (through the coordinator): version 0.1.0.
+- 2026-12-26, about 02:05 (through the coordinator): "yes Hexen 2 looked,
+  sounded and played good". Build not stated. The release build of 0.1.0
+  was the installed one from about 01:46, so this may be the release build.
 
 ## Decisions
 
@@ -212,6 +215,19 @@
    - The frame dumps of build 3 are not in the repository (and were taken
      out of its history before the first push): they show the game's art.
    - Icon: `tools/mkicon.py`, drawn from nothing, CC0-1.0.
+   - The release binary (bbfba3a, 1153280 bytes, 18 pages, crc32
+     0x84fad166, SHA-256 e3782298164dff0b27a6cec5192b0ae00efb8cfdde9c83be8e90ebd647f87a7f)
+     was installed on the badge at about 01:46 and started once. It has no
+     console: after 25 s `badge_recover` found its code in memory at
+     `bsp_device_restart_to_launcher` and sent it to the launcher. It stays
+     installed, and it is the only Hexen II on the badge since then.
+   - Not published by this session: creating the public repository and the
+     push were refused by the permission system of the session ("Sensitive
+     Information Leakage"). The owner does: repository, push, tag `v0.1.0`,
+     the release from CI, the pull request. The store entry, the release
+     notes and the pull request text are ready in
+     `~/Projects/tanmatsu-hexen2-store/` (with the local release binary;
+     the published one must be CI's, built from the tag).
 
 ## Next
 
@@ -253,3 +269,8 @@
 - `console_read` with `until` returned 28 s after the line it waited for (77 s for a line at 49 s), and once dropped lines in the middle: it is not a clock. Time a phase by the app's own script and the host's `date`, and read the marks from the card's log after. Source: this session, 2026-12-25 18:06. Badge: yes. Belongs: tanmatsu `references/unattended.md`.
 - uHexen2's default music type is "cd" and it is saved in `config.cfg`: a MIDI driver alone plays nothing. The port sets "midi" once after the first frame when it reads "cd" (the badge has no CD); "none" from the menu stays. Source: `components/hexen2/port/h2_tanmatsu.c`, the frame loop (94e0e01); `engine/h2shared/snd_dma.c:90`. Badge: yes. Belongs: other-ports.md.
 - The claim file `~/.local/state/tanmatsu-badge/claim.json` can be read (not written) by a waiting session: a shell loop that logs each change of holder shows a claim that came and went between two polls of `badge_status`. Source: this session, `holders.log` in the scratchpad. Badge: yes. Belongs: shared-badge.md.
+- A release build without console, log or trigger file can still be shown to run with nobody at the badge: start it, wait, and `badge_recover` with the release ELF. The tool checks that the code at `bsp_device_restart_to_launcher` in memory is the ELF's before it moves the program counter, which proves that this build was loaded and brings the launcher back. Ask the coordinator first when a person may be at the badge: a quiet badge can be their game. Source: NOTES "Release 0.1.0". Badge: yes. Belongs: release.md, "Run the release build on the badge before the tag".
+- The game's own `default.cfg` (in pak0.pak) sets `bgmvolume 0` and `bgmtype cd`: the test card had a `config.cfg` from the music test, so the music played there, and a new player's card would have been silent. Read the game's default configuration before calling a feature on. Source: `components/hexen2/port/h2_tanmatsu.c`, `first_start` (bbfba3a). Badge: no (the fix was not run with an empty folder). Belongs: other-ports.md.
+- Frame dumps of a commercial game do not belong in a public repository: this one had them in `docs/` in one local commit, and they were filtered out of the history before any push (the commit ids after it changed, and NOTES had to follow). Keep them in the scratchpad from the start. Source: this session, 2026-12-26. Badge: no. Belongs: release.md, checklist step 6.
+- `appfs_install` failed with "USBError: [Errno 16] Resource busy" while `badge_status` said "badgelink" and "free": Chrome on the host had the badge's USB interface open (WebUSB; `lsof /dev/bus/usb/<bus>/<dev>` shows it). It let go a few minutes later. And `badge_status` once gave no answer for 1800 s. Source: this session, 2026-12-26 01:12 to 01:44. Badge: yes. Belongs: shared-badge.md.
+- A sub-session's `gh repo create --public` with `git push` was refused by the auto mode classifier, after the coordinator had relayed the owner's "release plz": a release that a sub-session prepares is published by the session the owner talks to, or by the owner. Plan the hand-over (a folder with the store entry, the notes and the pull request text). Source: this session, 2026-12-26 01:44. Badge: no. Belongs: release.md, or SKILL.md on delegation.
