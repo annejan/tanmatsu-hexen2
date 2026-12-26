@@ -20,9 +20,13 @@
   keyboard. They said nothing about the music's instrument set or its
   loudness: both stay open.
 - 2026-12-26: ". . release plz" (through the coordinator): version 0.1.0.
-- 2026-12-26, about 02:05 (through the coordinator): "yes Hexen 2 looked,
-  sounded and played good". Build not stated. The release build of 0.1.0
-  was the installed one from about 01:46, so this may be the release build.
+- 2026-12-26, relayed by the coordinator as "about 02:05", received here at
+  01:46 by this machine's clock, just after the release build's slot: "yes
+  Hexen 2 looked, sounded and played good". Build not stated. The badge was
+  in the launcher (BadgeLink mode, no claim) when the release build was
+  installed at 01:45, and that build ran for 25 s before `badge_recover`
+  sent it to the launcher: the words are most likely about the debug build
+  played before. The release build is not proven played by a person.
 
 ## Decisions
 
@@ -217,7 +221,7 @@
    - Icon: `tools/mkicon.py`, drawn from nothing, CC0-1.0.
    - The release binary (bbfba3a, 1153280 bytes, 18 pages, crc32
      0x84fad166, SHA-256 e3782298164dff0b27a6cec5192b0ae00efb8cfdde9c83be8e90ebd647f87a7f)
-     was installed on the badge at about 01:46 and started once. It has no
+     was installed on the badge at 01:45 and started once. It has no
      console: after 25 s `badge_recover` found its code in memory at
      `bsp_device_restart_to_launcher` and sent it to the launcher. It stays
      installed, and it is the only Hexen II on the badge since then.
