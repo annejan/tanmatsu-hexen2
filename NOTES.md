@@ -230,7 +230,7 @@
      Information Leakage"). The owner does: repository, push, tag `v0.1.0`,
      the release from CI, the pull request. The store entry, the release
      notes and the pull request text are ready in
-     `~/Projects/tanmatsu-hexen2-store/` (with the local release binary;
+     `~/Projects/store-releases/hexen2/` (with the local release binary;
      the published one must be CI's, built from the tag).
 
 ## Next
