@@ -1,5 +1,21 @@
 # Changes
 
+## 0.2.0
+
+- A USB gamepad plays the whole game: the left stick walks, the right stick
+  looks, R2 attacks, and all menus and questions work with it. The table is
+  in `README.md`. Settings of version 0.1.0 stay as they are, and the
+  gamepad's buttons are added to them.
+- The sound starts at the volume that you set in the launcher. The volume
+  keys change it until you leave the game, as before.
+- A question with yes or no ("Are you sure you want to start a new game?")
+  can stay open as long as you like.
+- A game that hangs for a minute goes back to the launcher. The next start
+  writes what is known about that, or about a crash, to `/hexen2/crash.txt`.
+- The buffers of the SD card are in the large memory, which prevents read
+  errors (0x106) on some starts.
+- Built with ESP-IDF v6.1.1.
+
 ## 0.1.0 (2026-12-26)
 
 The first release.

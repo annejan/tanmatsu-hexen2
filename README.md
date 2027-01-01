@@ -9,8 +9,9 @@ The engine is [Hammer of Thyrion](https://github.com/sezero/uhexen2)
 platform layer in `components/hexen2/port/`, on the components of
 [tanmatsu-port-kit](https://github.com/annejan/tanmatsu-port-kit).
 
-Status, version 0.1.0: playable. The owner played it on a Tanmatsu with the
+Status: playable. The owner played version 0.1.0 on a Tanmatsu with the
 built-in keyboard and a USB mouse: picture, sound and controls are good.
+Version 0.2.0 adds the USB gamepad (`CHANGELOG.md`).
 Scripted tests cover a new game through the class and difficulty menus, the
 first two levels, save and load, and the way back to the launcher. Measured
 on the badge: 29.6 frames a second in a recorded walk through the first
@@ -40,39 +41,57 @@ On Steam the folder is `steamapps/common/Hexen 2/data1`. The names can have
 capitals, as there (`PROGS.DAT`). Without `pak1.pak` the engine takes the
 game for the demo version. The saved games and `config.cfg` go to
 `/hexen2/data1` too. Without the files the app says where to put them and
-goes back to the launcher on a key.
+goes back to the launcher on a key or a button of the gamepad.
 
-## Controls
+## Keys, gamepad and mouse
 
-The game's own default keys, on the badge's keyboard:
+A USB keyboard, a USB mouse and a USB gamepad in the USB-A port work, also
+when you plug them in during the game. Each part of the game works with the
+badge's keys alone and with the gamepad alone.
 
-| Key | In the game |
+| | Badge or USB keyboard | USB gamepad | USB mouse |
+|---|---|---|---|
+| Walk | Arrow up, down | Left stick | Right button: forward |
+| Step aside | `,` and `.`, or right space (Alt) with an arrow | Left stick | |
+| Turn | Arrow left, right | Right stick | Move |
+| Look up, down | `a`, `z` | Right stick | Move with the wheel button held |
+| Centre the view | Fn + right (End) | R3 | |
+| Attack | Left space (Ctrl) | R2 | Left button |
+| Jump, swim up | `/` | A or L2 | |
+| Crouch | Middle space | B | |
+| Swim or fly up, down | `d`, `c` | Up, down | |
+| Run | Shift | Push the stick to its end | |
+| Next weapon, weapon before | | R1, L1 | |
+| One weapon | `1` to `4` | | |
+| Choose an item | `[` and `]` | Left, right | |
+| Use the item | Enter | X | |
+| Drink a quartz flask, chosen or not | | Y | |
+| The character and what it carries | Tab | Back | |
+| Menu | Esc | Start | |
+| Save, load | F2, F3 | In the menu | |
+| Quick save, quick load | F6, Fn + F3 (F9) | | |
+| In a menu: choose, change | Arrow keys | D-pad or left stick | |
+| In a menu: yes | Enter, `y` at a question | A | |
+| In a menu: back, no | Esc, `n` at a question | B | |
+| In a menu: clear a key | Backspace | X | |
+
+The gamepad's names are those of an Xbox pad: A is the lowest of the four
+buttons. Every key and button can be changed in Options, Customize controls;
+the game calls the pad's buttons JOY1 to JOY4 and AUX1 to AUX11 there. Your
+settings of version 0.1.0 stay as they are: the gamepad's buttons are added
+when a gamepad is there for the first time. "Mouse look" in the Options menu
+makes the mouse look up and down without the button, and "Invert mouse" is
+for the right stick too.
+
+Only on the badge:
+
+| Key | What |
 |---|---|
-| Arrow keys | Forward, back, turn |
-| Left space | Attack (Ctrl) |
-| Middle space | Crouch (Space) |
-| Right space | Strafe: the arrow keys then step sideways (Alt) |
-| `/` | Jump |
-| Shift | Run |
-| `,` and `.` | Step left and right |
-| `1` to `4` | Weapons |
-| `[` and `]`, Enter | Choose an item, use it |
-| Tab | The character's numbers |
-| Esc | Menu |
-| F2, F3 | Save, load |
-| F6, Fn + F3 | Quick save, quick load (F9) |
 | Fn + F1 to F6 | F7 to F12 |
-| Fn + up, down | Page Up (look up), Page Down |
-| Fn + left, right | Home, End (centre the view) |
 | Fn + F | Frame rate on or off |
 | Backquote | Console |
-| Volume keys | Speaker volume |
+| Volume keys | Speaker volume; the game starts at the volume of the launcher |
 | Power button | Save the settings and go back to the launcher |
-
-A USB mouse in the USB-A port: move to turn, button 1 attacks, button 2
-walks forward, button 3 held looks up and down. "Mouse look" in the Options
-menu makes that permanent. A USB keyboard works as on a PC. Every key can be
-changed in Options, Customize controls.
 
 ## Music
 
@@ -91,6 +110,14 @@ make install DEVICE=tanmatsu         # upload over badgelink
 make run DEVICE=tanmatsu
 ```
 
+The app is built with ESP-IDF v6.1.1. After a crash, or when the game hangs
+for a minute, the next start writes `/hexen2/crash.txt` on the card. Please
+add it to a bug report.
+
+`tools/host/run.sh` builds the game for a PC and plays a script with a
+made-up gamepad; a debug build on the badge plays the same scripts from
+`/hexen2/autorun.txt`. `components/hexen2/port/autorun.h` has the commands.
+
 Never flash a Tanmatsu over a serial port: the app goes on the badge over
 badgelink.
 
@@ -99,8 +126,8 @@ badgelink.
 The engine is unchanged. `components/hexen2/port/` takes the place of its
 platform files: `h2_sys.c` and `h2_tanmatsu.c` (the game task on core 0, a
 20 MB heap in PSRAM, the frame loop, the way out), `h2_vid.c` (the 8-bit
-picture to RGB565, the port kit's display scales it), `h2_input.c` and
-`usb_mouse.c`, `h2_snd.c` (a ring buffer that the port kit's audio task on
+picture to RGB565, the port kit's display scales it), `h2_input.c`,
+`usb_mouse.c`, `usb_pad.c` and `h2_pad.c` (keys, mouse, gamepad), `h2_snd.c` (a ring buffer that the port kit's audio task on
 core 1 reads), `h2_midi.c` (the music), `h2_net.c` (loopback only) and
 `h2_files.c` (the PAK files stay open, and big reads go through an aligned
 buffer). `NOTES.md` has the decisions and what was measured.

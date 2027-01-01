@@ -4,7 +4,8 @@
 // USB mouse support through badge_hid (the port kit's tpk_badge_hid). badge_hid keeps a
 // running total of how far the mouse moved and which buttons are down;
 // IN_Move() (h2_input.c) asks for the changes. USB keyboards
-// go straight into the BSP's input queue, like the built-in one.
+// go straight into the BSP's input queue, like the built-in one. A gamepad:
+// usb_pad.c.
 
 #include "usb_mouse.h"
 
@@ -21,9 +22,6 @@ static volatile bool started;
 
 static void usb_mouse_task(void* arg) {
     (void)arg;
-
-    // Let the game get through its start before the USB host claims its share.
-    vTaskDelay(pdMS_TO_TICKS(3000));
 
     esp_err_t err = bsp_power_set_usb_host_boost_enabled(true);
     if (err != ESP_OK) {

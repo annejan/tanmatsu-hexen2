@@ -10,6 +10,8 @@ idf_component_register(
 		nvs_flash
 		badge-bsp
 		pax-gfx
+		tpk_audio
+		tpk_badge_hid
 		tpk_crashlog
 		tpk_sdlog
 		hexen2

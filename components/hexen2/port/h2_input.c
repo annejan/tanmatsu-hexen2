@@ -23,7 +23,8 @@
 //
 // A USB keyboard in the USB-A port sends the same scancodes through the
 // same queue. A USB mouse (usb_mouse.c) gives the distance moved, the
-// buttons (MOUSE1 to MOUSE3) and the wheel (MWHEELUP, MWHEELDOWN).
+// buttons (MOUSE1 to MOUSE3) and the wheel (MWHEELUP, MWHEELDOWN). A USB
+// gamepad: h2_pad.c.
 
 #include "quakedef.h"
 
@@ -38,9 +39,11 @@
 #include "freertos/queue.h"
 #include "freertos/task.h"
 
+#include "autorun.h"
 #include "h2_tanmatsu.h"
 #include "tpk_audio.h"
 #include "usb_mouse.h"
+#include "usb_pad.h"
 
 // The engine's key codes for PC set 1 scancodes 0x00 to 0x58. 0: no key.
 static const uint8_t set1_keys[0x59] = {
@@ -320,7 +323,9 @@ static void drain_task(void* arg) {
     (void)arg;
     bsp_input_event_t event;
     for (;;) {
-        if (xQueueReceive(bsp_queue, &event, portMAX_DELAY) != pdTRUE) {
+        // The gamepad too: a tap can be over before the next frame.
+        usb_pad_poll();
+        if (xQueueReceive(bsp_queue, &event, pdMS_TO_TICKS(10)) != pdTRUE) {
             continue;
         }
         bool wanted = false;
@@ -415,87 +420,17 @@ static void poll_mouse(void) {
 
 // The engine's input calls
 
+void h2_pad_move(usercmd_t* cmd);  // h2_pad.c
+
 static cvar_t m_filter = {"m_filter", "0", CVAR_NONE};
 
 static void Force_CenterView_f(void) {
     cl.viewangles[PITCH] = 0;
 }
 
-#ifndef H2_RELEASE
-// Three commands for tests with nobody at the badge, from a cfg file on the
-// card (NOTES.md, "Unattended test"):
-//   h2_key <name>             press and let go of a key, by its bind name
-//   h2_volume <0-100>         the speaker volume
-//   h2_later <seconds> <cmd>  run a command later. A menu puts its own
-//                             commands ("map demo1") behind the rest of the
-//                             script that pressed its key, so the script
-//                             ends there and goes on with this.
-static char    later_cmd[128];
-static int64_t later_at;
-
-// The engine's own table of key names is static in keys.c: the few names
-// a script needs are here, and a single character is itself.
-static int key_by_name(const char* name) {
-    static const struct {
-        const char* name;
-        int         key;
-    } names[] = {
-        {"ENTER", K_ENTER},         {"ESCAPE", K_ESCAPE},       {"SPACE", K_SPACE},
-        {"TAB", K_TAB},             {"UPARROW", K_UPARROW},     {"DOWNARROW", K_DOWNARROW},
-        {"LEFTARROW", K_LEFTARROW}, {"RIGHTARROW", K_RIGHTARROW}, {"CTRL", K_CTRL},
-        {"F2", K_F2},               {"F3", K_F3},
-    };
-    if (name[0] != '\0' && name[1] == '\0') {
-        return (unsigned char)name[0];
-    }
-    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
-        if (q_strcasecmp(name, names[i].name) == 0) {
-            return names[i].key;
-        }
-    }
-    return -1;
-}
-
-static void H2_Key_f(void) {
-    const int key = Cmd_Argc() == 2 ? key_by_name(Cmd_Argv(1)) : -1;
-    if (key < 0) {
-        Con_Printf("h2_key <key name>\n");
-        return;
-    }
-    push_key(key, true);
-    push_key(key, false);
-}
-
-static void H2_Volume_f(void) {
-    if (Cmd_Argc() == 2) {
-        tpk_audio_set_volume(atoi(Cmd_Argv(1)));
-    }
-    Con_Printf("volume %d\n", tpk_audio_get_volume());
-}
-
-static void H2_Later_f(void) {
-    if (Cmd_Argc() < 3) {
-        Con_Printf("h2_later <seconds> <command>\n");
-        return;
-    }
-    later_cmd[0] = '\0';
-    for (int i = 2; i < Cmd_Argc(); i++) {
-        q_strlcat(later_cmd, Cmd_Argv(i), sizeof(later_cmd));
-        q_strlcat(later_cmd, i + 1 < Cmd_Argc() ? " " : "\n", sizeof(later_cmd));
-    }
-    later_at = esp_timer_get_time() + (int64_t)atoi(Cmd_Argv(1)) * 1000000;
-}
-
-#endif  // H2_RELEASE
-
 void IN_Init(void) {
     Cvar_RegisterVariable(&m_filter);
     Cmd_AddCommand("force_centerview", Force_CenterView_f);
-#ifndef H2_RELEASE
-    Cmd_AddCommand("h2_key", H2_Key_f);
-    Cmd_AddCommand("h2_volume", H2_Volume_f);
-    Cmd_AddCommand("h2_later", H2_Later_f);
-#endif
     start_drain();
 }
 
@@ -536,12 +471,8 @@ void IN_SendKeyEvents(void) {
         }
     }
     poll_mouse();
-#ifndef H2_RELEASE
-    if (later_cmd[0] != '\0' && esp_timer_get_time() >= later_at) {
-        Cbuf_AddText(later_cmd);
-        later_cmd[0] = '\0';
-    }
-#endif
+    autorun_step();
+    h2_pad_frame(push_key);
     int down, key;
     while (pop_key(&down, &key)) {
         Key_Event(key, down ? true : false);
@@ -550,6 +481,7 @@ void IN_SendKeyEvents(void) {
 
 // The mouse turns and looks, as IN_MouseMove() of the engine's in_sdl.c.
 void IN_Move(usercmd_t* cmd) {
+    h2_pad_move(cmd);
     static int old_mx, old_my;
     poll_mouse();
     const int mx = mouse_dx, my = mouse_dy;

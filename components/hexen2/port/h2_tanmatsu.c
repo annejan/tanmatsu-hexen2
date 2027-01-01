@@ -32,10 +32,10 @@
 #include "freertos/task.h"
 #include "sdkconfig.h"
 
+#include "autorun.h"
 #include "tpk_crashlog.h"
 #include "tpk_display.h"
 #include "tpk_sdlog.h"
-#include "usb_mouse.h"
 
 
 static const char TAG[] = "hexen2";
@@ -111,55 +111,11 @@ static void leave_now(void) {
 static quakeparms_t parms;
 static char         basedir[] = H2_DATA_DIR;
 
-// A test with nobody at the badge: H2_DATA_DIR/autorun.txt holds a number of
-// seconds and arguments for the engine ("90 +timedemo bench"). The game
-// leaves as with the power button after that time. The file is removed when
-// it is read, so a test that crashes does not run twice. Debug builds only.
-#ifndef H2_RELEASE
-static char autorun[256];
-static int  autorun_seconds;
-
-static void autorun_task(void* arg) {
-    (void)arg;
-    vTaskDelay(pdMS_TO_TICKS(autorun_seconds * 1000));
-    ESP_LOGI(TAG, "AUTORUN done after %d s", autorun_seconds);
-    h2_tanmatsu_leave();
-    vTaskDelete(NULL);
-}
-
-static int read_autorun(char** argv, int argc, int max) {
-    FILE* f = fopen(H2_DATA_DIR "/autorun.txt", "r");
-    if (f == NULL) {
-        return argc;
-    }
-    const size_t n = fread(autorun, 1, sizeof(autorun) - 1, f);
-    autorun[n]     = '\0';
-    fclose(f);
-    remove(H2_DATA_DIR "/autorun.txt");
-    ESP_LOGI(TAG, "AUTORUN %s", autorun);
-    char* save  = NULL;
-    char* token = strtok_r(autorun, " \r\n", &save);
-    if (token != NULL) {
-        autorun_seconds = atoi(token);
-        while ((token = strtok_r(NULL, " \r\n", &save)) != NULL && argc < max) {
-            argv[argc++] = token;
-        }
-    }
-    if (autorun_seconds > 0) {
-        xTaskCreatePinnedToCore(autorun_task, "h2-autorun", 4096, NULL, 3, NULL, 1);
-    }
-    return argc;
-}
-#endif
-
 static void game_task(void* arg) {
     (void)arg;
-    static char* argv[24];
+    static char* argv[2];
     int          argc = 0;
     argv[argc++]      = "hexen2";
-#ifndef H2_RELEASE
-    argc = read_autorun(argv, argc, 23);
-#endif
     argv[argc]        = NULL;
 
     memset(&parms, 0, sizeof(parms));
@@ -246,7 +202,6 @@ void h2_tanmatsu_start(void (*show_error_function)(const char* message)) {
     if (res != pdPASS) {
         h2_tanmatsu_fatal("Not enough memory to start the game.");
     }
-    usb_mouse_start();
 #ifndef H2_RELEASE
     xTaskCreatePinnedToCore(heartbeat_task, "h2-heartbeat", 3072, NULL, 2, NULL, 1);
 #endif
@@ -262,6 +217,7 @@ void h2_tanmatsu_quit(void) {
         }
     }
     ESP_LOGI(TAG, "Quitting to the launcher");
+    autorun_done();
     // No sound while the launcher starts, and the last picture on the
     // panel before the restart.
     h2_snd_stop();

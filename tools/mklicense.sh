@@ -14,6 +14,8 @@ out=metadata/LICENSE
     for f in LICENSES/*.txt; do
         id=$(basename "$f" .txt)
         [ "$id" = GPL-3.0-or-later ] && continue
+        # Of a font in the port kit's menu, which the app does not build.
+        [ "$id" = OFL-1.1 ] && continue
         echo
         echo "================================================================"
         echo "$id"

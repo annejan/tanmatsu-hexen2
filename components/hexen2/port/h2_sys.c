@@ -27,6 +27,7 @@
 #include "freertos/task.h"
 
 #include "h2_tanmatsu.h"
+#include "tpk_crashlog.h"
 
 static const char TAG[] = "h2";
 
@@ -266,6 +267,13 @@ void Sys_Sleep(unsigned long msecs) {
 
 void Sys_SendKeyEvents(void) {
     IN_SendKeyEvents();
+    if (key_count < 0) {
+        // A question with yes or no (SCR_ModalMessage()) calls this until it
+        // has its answer, and shows no new pictures. The player may think for
+        // longer than the stall detector waits.
+        tpk_crashlog_progress();
+        vTaskDelay(1);
+    }
 }
 
 char* Sys_GetClipboardData(void) {

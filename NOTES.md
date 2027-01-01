@@ -28,6 +28,27 @@
   sent it to the launcher: the words are most likely about the debug build
   played before. The release build is not proven played by a person.
 
+## USB gamepad (0.2.0, 2027-01-01)
+
+- `port/usb_pad.c` (buttons and sticks, the same file as in tanmatsu-quake)
+  and `port/h2_pad.c` (this game's part). The buttons are the engine's own
+  keys JOY1 to JOY4 and AUX1 to AUX11, so Customize controls shows them. They
+  get their commands when a pad is there and none of them has one: an old
+  `config.cfg` keeps the player's keys, and without a pad it gets no line more.
+- SCR_ModalMessage() (the yes or no questions) loops without a picture and
+  calls Sys_SendKeyEvents(): the port waits a tick there and tells the stall
+  detector that all is well.
+- The menus for the class and the difficulty close on a key that they do not
+  know, so X sends nothing there.
+- `+showdm` shows nothing in a single player game: Back has `+showinfo`.
+  `impulse 101` is the quartz flask (Inventory_Quick() in the game code).
+- Test scripts: `port/autorun.h` has the commands, for the badge
+  (`/hexen2/autorun.txt`, debug builds) and for the PC (`tools/host/run.sh`).
+  They take the place of the older `autorun.txt` with engine arguments, of
+  `h2_key`, `h2_volume` and `h2_later`, and of `tools/*.cfg`, which the notes
+  of 0.1.0 below still name.
+- ESP-IDF v6.1.1: 0.1.0 had 105 KB internal RAM free in play with music.
+
 ## Decisions
 
 - Engine: Hammer of Thyrion (sezero/uhexen2) at aa259cf, submodule

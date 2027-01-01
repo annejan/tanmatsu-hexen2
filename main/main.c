@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#include "autorun.h"
 #include "bsp/device.h"
 #include "bsp/display.h"
 #include "bsp/input.h"
@@ -20,8 +21,11 @@
 #include "pax_fonts.h"
 #include "pax_gfx.h"
 #include "pax_text.h"
+#include "tpk_audio.h"
 #include "tpk_sdlog.h"
 #include "h2_tanmatsu.h"
+#include "usb_mouse.h"
+#include "usb_pad.h"
 
 static char const TAG[] = "main";
 
@@ -76,30 +80,40 @@ static void show_screen(const char* message, const char* footer) {
     }
 }
 
-// Shows a message on the panel until a key is pressed, then returns to the
-// launcher.
+static bool button;
+static void any_button(int key, bool down) {
+    (void)key;
+    button |= down;
+}
+
+// Shows a message on the panel until a key of the badge or of a USB keyboard
+// is pressed, or a button of a gamepad, then returns to the launcher.
 static void fatal_message(const char* message) {
     ESP_LOGE(TAG, "%s", message);
-    show_screen(message, "Press any key to return to the launcher");
+    show_screen(message, "Press any key or button to return to the launcher");
 
     QueueHandle_t queue = NULL;
     if (bsp_input_get_queue(&queue) == ESP_OK) {
-        bsp_input_event_t event;
+        static const int any[PAD_BUTTONS] = {
+            [PAD_A] = 1, [PAD_B] = 1, [PAD_X] = 1, [PAD_Y] = 1, [PAD_BACK] = 1, [PAD_START] = 1,
+        };
+        autorun_screen("message");
         // A key that was down when the game stopped is released about now:
-        // that is not an answer. Nor is a USB mouse, which the player may
-        // still move: its buttons, its wheel and a quick move all come as
-        // navigation keys. Every key of the badge and of a USB keyboard
-        // sends a scancode when it goes down, and a mouse sends none.
+        // that is not an answer. Every key sends a scancode when it goes down.
         vTaskDelay(pdMS_TO_TICKS(500));
         xQueueReset(queue);
-        while (xQueueReceive(queue, &event, portMAX_DELAY) == pdTRUE) {
-            if (event.type == INPUT_EVENT_TYPE_KEYBOARD) {
-                break;
-            }
-            if (event.type == INPUT_EVENT_TYPE_SCANCODE &&
+        usb_pad_poll();
+        usb_pad_forget();
+        button = false;
+        while (!button) {
+            bsp_input_event_t event;
+            if (xQueueReceive(queue, &event, pdMS_TO_TICKS(20)) == pdTRUE && event.type == INPUT_EVENT_TYPE_SCANCODE &&
                 (event.args_scancode.scancode & BSP_INPUT_SCANCODE_RELEASE_MODIFIER) == 0) {
                 break;
             }
+            usb_pad_poll();
+            autorun_step();
+            usb_pad_keys(any, false, any_button);
         }
     }
     bsp_device_restart_to_launcher();
@@ -127,15 +141,6 @@ static bool file_exists(const char* path) {
 
 void app_main(void) {
     const bool crashed = tpk_crashlog_pending();
-#ifdef H2_RELEASE
-    // A release build keeps no crash report: after a crash, go back to the
-    // launcher instead of starting the game again.
-    const esp_reset_reason_t reason = esp_reset_reason();
-    if (reason == ESP_RST_PANIC || reason == ESP_RST_INT_WDT || reason == ESP_RST_TASK_WDT || reason == ESP_RST_WDT) {
-        bsp_device_restart_to_launcher();
-        return;
-    }
-#endif
     esp_err_t res = nvs_flash_init();
     if (res == ESP_ERR_NVS_NO_FREE_PAGES || res == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         nvs_flash_erase();
@@ -156,6 +161,11 @@ void app_main(void) {
         return;
     }
 
+    // Each game starts as loud as the launcher is.
+    tpk_audio_set_volume(tpk_audio_launcher_volume());
+    // Before the first screen: a gamepad can answer that one too.
+    usb_mouse_start();
+
     if (mount_sd_card() != ESP_OK) {
         fatal_message("No SD card found.\n\nCopy the folder data1 of Hexen II to\n" H2_FOLDER " on the SD card.");
         return;
@@ -166,21 +176,18 @@ void app_main(void) {
     // The P4 has no serial console on the Tanmatsu: keep the log on the card.
     tpk_sdlog_start(H2_DATA_DIR "/log.txt", H2_DATA_DIR "/log.old.txt");
     ESP_LOGI(TAG, "Hexen II for Tanmatsu starting");
-    // A crash early in start-up must not take its own report with it: write
-    // the previous one now, and get it onto the card.
-    tpk_crashlog_report();
-    tpk_crashlog_report_stall();
-    tpk_sdlog_flush();
 #endif
-
+    // After a crash or a stall this run only writes the report of it, to
+    // crash.txt (and the log).
+    tpk_crashlog_report_file(H2_DATA_DIR "/crash.txt");
     if (crashed) {
-        // This run only reports the crash of the previous one (crashlog.c).
 #ifndef H2_RELEASE
         tpk_sdlog_stop();
 #endif
         bsp_device_restart_to_launcher();
         return;
     }
+    autorun_start(H2_DATA_DIR);
 
     // The 1.11 game: two PAK files, and the progs that the 1.11 patch put
     // next to them.

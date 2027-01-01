@@ -47,6 +47,7 @@ static byte*     frame;        // what the engine draws, 8 bits a pixel
 #define PICTURES 3
 static uint16_t* pictures[PICTURES];  // RGB565, for the panel
 static int       back;                // the picture to try first
+static uint16_t* shown;               // the last one
 static uint16_t* lut;          // the palette as RGB565, in internal RAM
 static bool      display_ready;
 static bool      show_fps;
@@ -61,6 +62,10 @@ static int64_t stat_convert_us, stat_present_us;
 
 void h2_vid_toggle_fps(void) {
     show_fps = !show_fps;
+}
+
+const uint16_t* h2_vid_picture(void) {
+    return shown;
 }
 
 void VID_SetPalette(const unsigned char* palette) {
@@ -229,6 +234,7 @@ static void present(void) {
 #endif
     // Returns at once: the newest picture wins in the present task's mailbox.
     tpk_display_present_async(picture);
+    shown = picture;
     tpk_crashlog_progress();
 
     const int64_t now = esp_timer_get_time();

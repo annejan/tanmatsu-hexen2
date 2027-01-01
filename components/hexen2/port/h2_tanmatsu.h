@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -46,6 +47,12 @@ void h2_tanmatsu_fatal(const char* message) __attribute__((noreturn));
 
 // The frame rate in a corner of the picture, on or off (Fn+F).
 void h2_vid_toggle_fps(void);
+
+// The picture that was shown last, RGB565 (for port/autorun.c).
+const uint16_t* h2_vid_picture(void);
+
+// A USB gamepad (h2_pad.c): its buttons as the engine's keys, once a frame.
+void h2_pad_frame(void (*key)(int key, bool down));
 
 // Stop taking the badge's input events, so that somebody else can read
 // them (the error screen).

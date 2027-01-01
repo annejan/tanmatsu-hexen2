@@ -29,7 +29,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     # Google's mirror of Docker Hub, the same image.
-    container: mirror.gcr.io/espressif/idf:v6.0.2
+    container: mirror.gcr.io/espressif/idf:v6.1.1
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,7 +41,7 @@ jobs:
           git config --global --add safe.directory '*'
           # components/adlmidi builds a bank generator for the host.
           command -v c++ >/dev/null || (apt-get update && apt-get install -y g++)
-          # The release build: no log, crash report or other debugging aids.
+          # The release build: no log or other debugging aids.
           make build DEVICE=tanmatsu RELEASE=1 IDF_PATH="$IDF_PATH" IDF_SOURCE="$IDF_PATH/export.sh"
           cp build/tanmatsu-release/application.bin hexen2-tanmatsu.bin
           # The debugging aids must not be in it.

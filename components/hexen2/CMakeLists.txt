@@ -58,12 +58,18 @@ set(port_srcs
     port/h2_input.c
     port/h2_midi.c
     port/h2_net.c
+    port/h2_pad.c
     port/h2_snd.c
     port/h2_sys.c
     port/h2_tanmatsu.c
     port/h2_vid.c
     port/usb_mouse.c
+    port/usb_pad.c
 )
+if(NOT H2_RELEASE)
+    # Test runs from a script on the card, with a made-up gamepad
+    list(APPEND port_srcs port/autorun.c port/usb_pad_test.c)
+endif()
 
 idf_component_register(
     SRCS ${engine_srcs} ${port_srcs}
